@@ -1,5 +1,25 @@
-import type { Instance } from '@/types/interface';
+import i18n from '@/i18n';
+import { useAppStore } from '@/stores/appStore';
+import type { ControllerItem, Instance } from '@/types/interface';
 import type { TaskRunFilterOptions } from '@/utils/taskRunFilter';
+import { maaService } from './maaService';
+
+/** 工具栏和仪表盘都要在进入启动流程前同步检查。 */
+export function isTaskStartBlocked(state: ReturnType<typeof useAppStore.getState>) {
+  return (
+    state.restartingAsAdmin || (state.backendOS === 'macos' && state.installStatus === 'installing')
+  );
+}
+
+/** 按实际目标实例检查，必须早于预任务和前置程序。仅用户确认后才提权。 */
+export async function checkTaskPermission(instanceId: string, controller?: ControllerItem) {
+  if (controller?.permission_required !== true || (await maaService.isElevated())) return true;
+
+  const state = useAppStore.getState();
+  state.addLog(instanceId, { type: 'warning', message: i18n.t('permission.message') });
+  state.requestPermission(instanceId);
+  return false;
+}
 
 export type AutoConnectPhase = 'idle' | 'searching' | 'connecting' | 'loading_resource';
 
