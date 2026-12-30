@@ -100,7 +100,10 @@ jobs:
           echo "Updated version to $VERSION"
 
       - name: Build Tauri app
-        run: pnpm tauri build --no-bundle --target ${{ matrix.arch == 'x86_64' && 'x86_64-pc-windows-msvc' || 'aarch64-pc-windows-msvc' }}
+        run: >-
+          pnpm tauri build --no-bundle
+          --target ${{ matrix.arch == 'x86_64' && 'x86_64-pc-windows-msvc' || 'aarch64-pc-windows-msvc' }}
+          ${{ vars.REQUIRE_PRIVILEGE == 'true' && '--features require_privilege' || '' }}
 
       - name: Prepare artifacts
         shell: bash

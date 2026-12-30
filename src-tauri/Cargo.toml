@@ -15,6 +15,8 @@ name = "mxu_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]
+# Windows: 启动时主动请求管理员权限。默认仅在运行需要权限的控制器时提示。
+require_privilege = []
 # Linux: 数据目录遵循 XDG 规范（$XDG_DATA_HOME/{项目名}，默认 ~/.local/share/{项目名}）
 # 默认关闭以保持 exe 目录的便携式部署；开启后与旧版本数据目录不兼容。
 xdg-data-dir = []
